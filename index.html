@@ -2204,7 +2204,7 @@ function renderMenu() {
   else if (A.sort==='popular') items=items.filter(i=>i.is_popular===true||i.is_popular==='TRUE');
   else if (A.sort==='promo') items=items.filter(i=>i.is_promotion===true||i.is_promotion==='TRUE');
   setEl('rc','ພົບ '+items.length+' ລາຍການ');
-  if (!items.length){g.innerHTML='<div class="es" style="grid-column:1/-1"><div class="ei">🍽️</div><h3>ບໍ່ພົບລາຍການ</h3></div>';return;}
+  if (!items.length){g.innerHTML='<div class="es" style="grid-column:1/-1"><div class="ei">🧋</div><h3>ບໍ່ພົບລາຍການ</h3></div>';return;}
   g.innerHTML=items.map(mkCard).join('');
 }
 function mkCard(item) {
