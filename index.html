@@ -867,6 +867,8 @@ footer{padding:32px 0 calc(90px + var(--sb))}
       </div>
     </div>
   </section>
+  
+  <button id="fab" onclick="toggleCart()"><span id="fab-n"></span><span id="fab-t"></span></button>
 
   <footer id="fs">
     <div class="ctn"><div class="fi2">
@@ -1540,7 +1542,7 @@ function startOrderPolling() {
   _pollTimer = setInterval(() => {
     pollForNewOrders();
     autoSyncAllSlips();
-  }, 8000);
+  }, 20000);
 }
 function stopOrderPolling() {
   if (_pollTimer) { clearInterval(_pollTimer); _pollTimer = null; }
@@ -1685,7 +1687,8 @@ async function api(action, data={}, token=null, retry=2) {
       const r = await fetch(SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:b });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const t = await r.text();
-      return JSON.parse(t.replace(/^[^{[]*/,'').replace(/[^}\]]*$/,''));
+      return JSON.parse(t.replace(/^[^{[]*/,'').replace(/[^}\]]*$/,''),
+        (k,v)=>typeof v==='string'?v.replace(/</g,'‹').replace(/>/g,'›'):v);
     } catch(e) { if (i === retry) return { success:false, error:e.message }; await sleep(800*(i+1)); }
   }
 }
@@ -2350,7 +2353,7 @@ async function applyCoupon(){
   const {sub}=calcTotals();
   const r=await api('validateCoupon',{code,subtotal:sub});
   const m=document.getElementById('cmsg');
-  if(r&&r.success){A.coupon={code,disc:r.discount};m.style.color='var(--green)';m.textContent='✅ ຫຼຸດ '+fp(r.discount);updateCartUI();}
+  if(r&&r.success){A.coupon={code,disc:r.discount,sub};m.style.color='var(--green)';m.textContent='✅ ຫຼຸດ '+fp(r.discount);updateCartUI();}
   else{A.coupon=null;m.style.color='var(--red)';m.textContent='❌ '+(r?r.error:'Error');}
 }
 function toggleFav(id,btn){
@@ -2497,6 +2500,7 @@ async function placeOrder() {
   const ph = (document.getElementById('cp').value||'').trim();
   if(!A.cart.length){toast('ກະຕ່າວ່າງ','err');return;}
   if(!nm){toast('ໃສ່ຊື່ລູກຄ້າ','err');return;}
+  if(!ph){toast('ໃສ່ເບີໂທ','err');return;}
   const t = calcTotals();
   const btn = document.querySelector('#chkm .bp');
   if(btn){btn.disabled=true;btn.textContent='⏳ ກຳລັງສັ່ງ...';}
