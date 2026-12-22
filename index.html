@@ -742,6 +742,20 @@ body.radius-round{--r:22px;--rs:16px;--rl:32px}
 @media(prefers-reduced-motion:reduce){.li::after,.hero::before,.hero::after,.bp::after,.bco::after{animation:none!important;display:none!important}}
 #ms{background:rgba(255,255,255,.95)}
 
+/* ແບນເນີແຈ້ງ */
+.ho,.hero::before,.hero::after{display:none!important}
+.hsl img{filter:none!important}
+.hero{min-height:0!important;aspect-ratio:16/9;max-height:70vh;width:100%;cursor:pointer}
+.hero-wrap{margin-top:var(--hh)}
+
+/* ແກ້ calc ທີ່ຂາດຍະຫວ່າງ */
+.tc{bottom:calc(var(--sb) + 16px)}
+.mms{padding:20px 0 calc(var(--sb) + 16px)}
+footer{padding:32px 0 calc(90px + var(--sb))}
+
+/* ແຖບກະຕ່າລອຍ */
+#fab{display:none;position:fixed;left:12px;right:12px;bottom:calc(var(--sb) + 12px);max-width:520px;margin:auto;z-index:900;padding:14px 20px;border:none;border-radius:50px;background:var(--gold-d);color:#fff;font:700 1rem var(--fb);justify-content:space-between;box-shadow:var(--shadow-lg)}
+
 </style>
 </head>
 <body>
@@ -802,23 +816,8 @@ body.radius-round{--r:22px;--rs:16px;--rl:32px}
 <!-- HOME PAGE -->
 <div id="hp">
   <div class="hero-wrap">
-    <section class="hero" id="hs">
+    <section class="hero" id="hs" onclick="if(!event.target.classList.contains('hdot'))scrollTo2('ms')">
       <div class="hsl-wrap" id="hsl"></div>
-      <div class="hc">
-        <div class="htg"><span id="ic-hero-badge">⭐</span> ບໍລິການເປັນກັນເອງ</div>
-        <h1 class="ht">ລົດຊາດດີ<br><span class="gd" id="htn">BAER SMOOTHIE</span></h1>
-        <p class="hst" id="hsb">ນ້ຳປັ່ນ ຊານົມ ກາເຟ ແລະ ອີກຫຼາຍຢ່າງ</p>
-        <div class="ha">
-          <button class="bp" onclick="scrollTo2('ms')">🧋 ສັ່ງເລີຍ</button>
-          <button class="bo" onclick="scrollTo2('trk-section')">📍 ຕິດຕາມ Order</button>
-        </div>
-        <div class="hss">
-          <div><div class="stn">200+</div><div class="stl">ເມນູ</div></div>
-          <div><div class="stn">4.9★</div><div class="stl">ຄະແນນ</div></div>
-          <div><div class="stn">5000+</div><div class="stl">ລູກຄ້າ</div></div>
-          <div><div class="stn">Fast</div><div class="stl">ສົ່ງໄວ</div></div>
-        </div>
-      </div>
       <div class="hd" id="hdots"></div>
     </section>
   </div>
@@ -2318,22 +2317,25 @@ function addCart(item,qty=1,note='',addons=[]){
   if(ex) ex.qty+=qty; else A.cart.push({id:item.id,nm,p,img:item.image_url,qty,note,addons:addons||[]});
   saveCart(); updateCartUI();
 }
-function remCart(id){A.cart=A.cart.filter(c=>c.id!==id);saveCart();updateCartUI();}
-function updQty(id,d){const i=A.cart.find(c=>c.id===id);if(!i)return;i.qty=Math.max(1,i.qty+d);saveCart();updateCartUI();}
+function remCart(x){A.cart.splice(x,1);saveCart();updateCartUI();renderMenu();}
+function updQty(x,d){const i=A.cart[x];if(!i)return;i.qty=Math.max(1,i.qty+d);saveCart();updateCartUI();renderMenu();}
 function saveCart(){try{localStorage.setItem('cart',JSON.stringify(A.cart));}catch(e){}}
 function updateCartUI(){
   const ct=A.cart.reduce((s,i)=>s+i.qty,0);
   const bg=document.getElementById('cbg'); setEl('cct',ct);
   if(bg){bg.textContent=ct;bg.style.display=ct>0?'flex':'none';}
-  renderCart(); calcTotals();
+  renderCart(); const t=calcTotals();
+  const f=document.getElementById('fab');
+  if(f){f.style.display=ct?'flex':'none';setEl('fab-n','🛒 '+ct+' ລາຍການ');setEl('fab-t',fp(t.tot));}
 }
 function renderCart(){
   const l=document.getElementById('cil'); if(!l) return;
   if(!A.cart.length){l.innerHTML='<div class="es"><div class="ei">🛒</div><h3>ກະຕ່າວ່າງ</h3></div>';return;}
-  l.innerHTML=A.cart.map(i=>'<div class="ci"><img class="cimg" src="'+(i.img||'')+'" onerror="this.style.display=\'none\'"><div class="cin"><div class="cin-n">'+i.nm+'</div>'+(i.note?'<div style="font-size:.68rem;color:var(--orange)">📝 '+i.note+'</div>':'')+(i.addons&&i.addons.length?'<div style="font-size:.68rem;color:var(--gold-d)">✨ '+i.addons.map(a=>a.name).join(', ')+'</div>':'')+'<div class="cin-p">'+fp(i.p*i.qty)+'</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="qc"><button class="qb" onclick="updQty(\''+i.id+'\',-1)">−</button><span class="qn">'+i.qty+'</span><button class="qb" onclick="updQty(\''+i.id+'\',1)">+</button></div><button onclick="remCart(\''+i.id+'\')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:var(--fxs)">🗑 ລຶບ</button></div></div>').join('');
+  l.innerHTML=A.cart.map((i,x)=>'<div class="ci"><img class="cimg" src="'+(i.img||'')+'" onerror="this.style.display=\'none\'"><div class="cin"><div class="cin-n">'+i.nm+'</div>'+(i.note?'<div style="font-size:.68rem;color:var(--orange)">📝 '+i.note+'</div>':'')+(i.addons&&i.addons.length?'<div style="font-size:.68rem;color:var(--gold-d)">✨ '+i.addons.map(a=>a.name).join(', ')+'</div>':'')+'<div class="cin-p">'+fp(i.p*i.qty)+'</div></div><div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="qc"><button class="qb" onclick="updQty('+x+',-1)">−</button><span class="qn">'+i.qty+'</span><button class="qb" onclick="updQty('+x+',1)">+</button></div><button onclick="remCart('+x+')" style="background:none;border:none;color:var(--red);cursor:pointer">🗑 ລຶບ</button></div></div>').join('');
 }
 function calcTotals(){
   const sub=A.cart.reduce((s,i)=>s+i.p*i.qty,0);
+  if(A.coupon&&A.coupon.sub!==sub){A.coupon=null;setEl('cmsg','ກະຕ່າປ່ຽນ ກະລຸນາກົດໃຊ້ Coupon ໃໝ່');}
   const disc=A.coupon?(A.coupon.disc||0):0;
   const del=(A.cart.length>0&&!A.selTable)?A.dFee:0;
   const tax=Math.round((sub-disc)*A.taxR/100);
