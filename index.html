@@ -1541,7 +1541,6 @@ function startOrderPolling() {
   pollForNewOrders();
   _pollTimer = setInterval(() => {
     pollForNewOrders();
-    autoSyncAllSlips();
   }, 20000);
 }
 function stopOrderPolling() {
@@ -2515,7 +2514,7 @@ async function placeOrder() {
     note: (document.getElementById('cn2').value||''),
     payment_method: A.selPay2||'cash',
     slip_url: '',
-    items:A.cart.map(i=>({menu_id:i.id,menu_name:i.nm,quantity:i.qty,unit_price:i.p,item_note:cartItemNote(i)})),
+    items:A.cart.map(i=>({menu_id:i.id,menu_name:i.nm,quantity:i.qty,unit_price:i.p,addons:(i.addons||[]).map(a=>a.name),item_note:cartItemNote(i)})),
     subtotal:t.sub, discount:t.disc, delivery_fee:t.del, tax:t.tax, total:t.tot,
     coupon_code: A.coupon?A.coupon.code:''
   });
@@ -2608,7 +2607,7 @@ async function doLogin(){
     A.token=r.token; A.user=r.user;
     try{localStorage.setItem('at',r.token);localStorage.setItem('au',JSON.stringify(r.user));}catch(e){}
     closeModal('lm2'); updateAuthUI(); toast('✅ ຍິນດີຕ້ອນຮັບ '+r.user.name+'!','success');
-    if(['super_admin','manager','sale_staff','kitchen'].includes(r.user.role)) initNotifications(); initNotifications(); setTimeout(()=>showPage('admin'),500);
+    initNotifications(); startOrderPolling(); setTimeout(initAutoDJFromStorage,500); setTimeout(()=>showPage('admin'),500);
   } else toast('❌ '+(r?r.error:'Error'),'err');
 }
 function logout(redir=true){
